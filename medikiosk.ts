@@ -1,0 +1,10 @@
+export type SessionStatus = 'draft' | 'in-progress' | 'completed'
+export type HistorySection = 'Chief Complaint' | 'Present Illness' | 'Past History' | 'Medication' | 'Allergy' | 'Family' | 'Personal' | 'Review of Systems'
+export type Answer = { id: string; section: string; question: string; answer: string; translatedText?: string; originalLanguage?: string; inputMethod: 'typed' | 'voice' | 'tap'; timestamp: string }
+export type DocumentRecord = { id: string; filename: string; type: string; size: number; uploadedAt: string; status: 'uploaded' | 'processing' | 'ready'; ocrLanguage?: string; ocrText?: string; ocrVerified?: boolean }
+export type PatientSession = { id: string; patient: { name: string; age: string; gender: string; mobile: string; abhaId: string; language: string; department: string }; consent: boolean; consentAt?: string; status: SessionStatus; triageStatus?: 'none' | 'acknowledged' | 'reviewed'; answers: Answer[]; documents: DocumentRecord[]; createdAt: string; completedAt?: string; priority: 'Normal' | 'Priority' }
+
+export const emptySession = (): PatientSession => ({ id: crypto.randomUUID(), patient: { name: '', age: '', gender: '', mobile: '', abhaId: '', language: '', department: '' }, consent: false, status: 'draft', answers: [], documents: [], createdAt: new Date().toISOString(), priority: 'Normal' })
+export const flagText = (text: string) => /chest pain|difficulty breathing|breathless|unconscious|heavy bleeding|stroke|severe pain/i.test(text)
+export const getSummary = (session: PatientSession) => { const sections: HistorySection[] = ['Chief Complaint','Present Illness','Past History','Medication','Allergy','Family','Personal','Review of Systems']; return sections.map(section => ({ section, answer: session.answers.filter(a => a.section === section).map(a => a.translatedText || a.answer).join(' ') || 'Not provided' })) }
+export const pendingIntegration = (name: string) => ({ name, status: 'Integration Pending', note: 'Ready for secure hospital configuration.' })
